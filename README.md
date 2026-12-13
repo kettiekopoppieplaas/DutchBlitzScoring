@@ -14,7 +14,9 @@ Rounds continue until a player reaches **75 points** (configurable); highest tot
 ## Features
 
 - Custom player names (2–8 players), color chips matching the four deck symbols
-- Big tap steppers per player: Dutch cards (+1) and Blitz cards left (−penalty)
+- Tap steppers or type scores directly (numeric keypad opens on mobile); `Next ▸` or Enter jumps to the next score field
+- Explicit **Total** (cumulative) per player, live **Round** score next to each name
+- Prominent round indicator at the top center with an animated transition when a new round starts
 - Live round-score preview (`14 − 6 = +8`) before committing a round
 - Running totals, current-leader crown, automatic win detection at the target score
 - Undo last round; full score history with tap-to-edit any past round
