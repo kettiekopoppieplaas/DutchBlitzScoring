@@ -1,0 +1,32 @@
+# ⚡ Dutch Blitz Scorekeeper
+
+A mobile-first web app for keeping score in [Dutch Blitz](https://en.wikipedia.org/wiki/Dutch_Blitz). No install, no accounts, no server — open it in a phone browser and play.
+
+## Scoring (official rules)
+
+Each round, per player:
+
+- **+1** for every card played to the Dutch Piles
+- **−2** for every card left in the Blitz Pile (penalty configurable)
+
+Rounds continue until a player reaches **75 points** (configurable); highest total wins. Round scores can be negative.
+
+## Features
+
+- Custom player names (2–8 players), color chips matching the four deck symbols
+- Big tap steppers per player: Dutch cards (+1) and Blitz cards left (−penalty)
+- Live round-score preview (`14 − 6 = +8`) before committing a round
+- Running totals, current-leader crown, automatic win detection at the target score
+- Undo last round; full score history with tap-to-edit any past round
+- Rematch with the same players, or start a new game
+- Light / Dark / System theme switcher (🌗 → ☀️ → 🌙)
+- Everything autosaves to `localStorage` — survives refreshes and works offline
+
+## Run it
+
+It's a single static `index.html`. Serve it any way you like:
+
+- **GitHub Pages:** Settings → Pages → deploy from branch, then open `https://<user>.github.io/DutchBlitzScoring/`
+- Or locally: `python3 -m http.server` and open `http://localhost:8000`
+
+Tip: use your phone browser's "Add to Home Screen" to run it like an app.
