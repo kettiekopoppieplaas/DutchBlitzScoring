@@ -64,7 +64,10 @@ header {
   border-bottom: 1px solid var(--border);
 }
 .brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.brand .roundTag { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.roundCenter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; line-height: 1.1; pointer-events: none; }
+.roundCenter .rLbl { display: block; font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.roundCenter .rNum { display: block; font-size: 16px; font-weight: 800; }
+.roundCenter.editing .rNum { color: var(--accent); }
 .iconBtn {
   background: var(--stepper); color: var(--text);
   border: 1px solid var(--border); border-radius: 10px;
@@ -74,39 +77,47 @@ header {
 .iconBtn:active { transform: scale(0.95); }
 .card {
   background: var(--card); border: 1px solid var(--border);
-  border-radius: 14px; box-shadow: var(--shadow);
-  margin-top: 12px; padding: 12px 14px;
+  border-radius: 12px; box-shadow: var(--shadow);
+  margin-top: 8px; padding: 8px 12px;
 }
-.rowTop { display: flex; align-items: center; gap: 10px; }
+.rowTop { display: flex; align-items: center; gap: 8px; }
 .chip { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
-.pname { font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.total { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pname { font-weight: 600; font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.totalWrap { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.tLbl { font-size: 8px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
+.total { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.roundPill { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--stepper); border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.roundPill.neg { color: var(--accent); border-color: var(--accent); }
 .total.leader::after { content: " \1F451"; font-size: 18px; }
 .total.winning { color: var(--accent); }
-.rowCtl { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.rowCtl { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .stepper {
   display: flex; align-items: center; gap: 0;
   background: var(--stepper); border: 1px solid var(--border); border-radius: 10px;
   overflow: hidden;
 }
 .stepper .lbl {
-  font-size: 11px; font-weight: 600; color: var(--muted);
-  padding: 0 8px; text-transform: uppercase; letter-spacing: 0.03em;
-  min-width: 74px; text-align: center;
+  font-size: 9px; font-weight: 600; color: var(--muted);
+  padding: 0 4px; text-transform: uppercase; letter-spacing: 0.03em;
+  min-width: 40px; text-align: center;
 }
 .stepper button {
-  width: 44px; height: 44px; border: none; background: transparent;
-  color: var(--text); font-size: 22px; font-weight: 700; cursor: pointer;
+  width: 32px; height: 40px; border: none; background: transparent;
+  color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer;
 }
 .stepper button:active { background: var(--accent-soft); color: var(--accent); }
-.stepper .val {
-  min-width: 34px; text-align: center; font-size: 18px; font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.stepper input {
+  width: 38px; height: 40px; border: none; background: transparent; color: var(--text);
+  font-size: 17px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+  padding: 0; appearance: textfield; -moz-appearance: textfield;
 }
-.rsc { margin-left: auto; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.rsc.neg { color: var(--accent); }
-.rsc.pos { color: #2e7d32; }
-:root[data-theme="dark"] .rsc.pos, :root:not([data-theme="light"]) .rsc.pos { color: #66bb6a; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input:focus { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+.nextBtn { width: 36px; height: 40px; margin-left: auto; flex: none; border: 1px solid var(--border); border-radius: 10px; background: var(--stepper); color: var(--muted); font-size: 15px; font-weight: 700; cursor: pointer; }
+.nextBtn:active { color: var(--accent); }
+.roundSplash { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.roundSplash span { background: var(--accent); color: var(--accent-text); font-size: 22px; font-weight: 800; padding: 14px 30px; border-radius: 14px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35); animation: splash 1.4s ease forwards; }
+@keyframes splash { 0% { opacity: 0; transform: scale(0.8); } 15% { opacity: 1; transform: scale(1); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
 .bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   background: var(--card); border-top: 1px solid var(--border);
@@ -195,7 +206,8 @@ table.hist td.cell:active { background: var(--accent-soft); }
 <body>
 <div class="shell">
   <header>
-    <div class="brand"><span>⚡</span><span id="brandTitle">Dutch Blitz</span><span class="roundTag" id="roundTag"></span></div>
+    <div class="brand"><span>⚡</span><span id="brandTitle">Dutch Blitz</span></div>
+    <div class="roundCenter" id="roundCenter"></div>
     <div>
       <button class="iconBtn themeBtn" onclick="cycleTheme()" title="Switch theme"></button>
       <button class="iconBtn" id="menuBtn" onclick="openMenu()" title="Menu">⚙️</button>
@@ -284,7 +296,7 @@ function renderSetup(names, target, penalty) {
   $("#gameScreen").classList.add("hidden");
   $("#gameBar").classList.add("hidden");
   $("#menuBtn").classList.add("hidden");
-  $("#roundTag").textContent = "";
+  $("#roundCenter").innerHTML = "";
 }
 function readSetup() {
   const names = [...document.querySelectorAll("[data-setup-name]")].map(i => i.value.trim());
@@ -312,9 +324,11 @@ function renderGame() {
   $("#gameScreen").classList.remove("hidden");
   $("#gameBar").classList.remove("hidden");
   $("#menuBtn").classList.remove("hidden");
-  $("#roundTag").textContent = editingIndex != null
-    ? "Editing R" + (editingIndex + 1)
-    : (state.rounds.length ? "Round " + (state.rounds.length + 1) : "Round 1");
+  const rc = $("#roundCenter");
+  rc.classList.toggle("editing", editingIndex != null);
+  rc.innerHTML = editingIndex != null
+    ? `<span class="rLbl">Editing</span><span class="rNum">Round ${editingIndex + 1}</span>`
+    : `<span class="rLbl">Round</span><span class="rNum">${state.rounds.length + 1}</span>`;
   const t = totals();
   const leaders = leaderIds(t);
   const done = state.status === "done";
@@ -322,7 +336,7 @@ function renderGame() {
 
   let html = "";
   if (editingIndex != null) html += `<div class="editingNote">Editing Round ${editingIndex + 1} — tap Save when done</div>`;
-  html += state.players.map(p => {
+  html += state.players.map((p, i) => {
     const d = draft.dutch[p.id] || 0;
     const b = draft.blitz[p.id] || 0;
     const rs = d - b * state.penalty;
@@ -332,22 +346,23 @@ function renderGame() {
       <div class="rowTop">
         <span class="chip" style="background:${p.color}"></span>
         <span class="pname">${esc(p.name)}</span>
-        <span class="${cls}">${total}</span>
+        <span class="roundPill ${rs < 0 ? "neg" : ""}" data-rsc="${p.id}">Round ${rs > 0 ? "+" : ""}${rs}</span>
+        <span class="totalWrap"><span class="tLbl">Total</span><span class="${cls}">${total}</span></span>
       </div>
       <div class="rowCtl">
         <div class="stepper">
-          <span class="lbl">Dutch +1</span>
+          <span class="lbl">Dutch</span>
           <button data-act="dec" data-pid="${p.id}" data-k="dutch" aria-label="Fewer Dutch cards">−</button>
-          <span class="val">${d}</span>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" value="${d}" data-pid="${p.id}" data-k="dutch" aria-label="Dutch cards for ${esc(p.name)}">
           <button data-act="inc" data-pid="${p.id}" data-k="dutch" aria-label="More Dutch cards">+</button>
         </div>
         <div class="stepper">
-          <span class="lbl">Blitz −${state.penalty}</span>
+          <span class="lbl">Blitz</span>
           <button data-act="dec" data-pid="${p.id}" data-k="blitz" aria-label="Fewer Blitz cards left">−</button>
-          <span class="val">${b}</span>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" value="${b}" data-pid="${p.id}" data-k="blitz" aria-label="Blitz cards left for ${esc(p.name)}">
           <button data-act="inc" data-pid="${p.id}" data-k="blitz" aria-label="More Blitz cards left">+</button>
         </div>
-        <span class="rsc ${rs < 0 ? "neg" : rs > 0 ? "pos" : ""}">= ${rs > 0 ? "+" : ""}${rs}</span>
+        <button class="nextBtn" data-next="${i}" aria-label="Next player">▸</button>
       </div>
     </div>`;
   }).join("");
@@ -377,7 +392,48 @@ function renderGame() {
            <button class="btn link" onclick="openHistory()">📋 History</button>`}
   </div>`;
 }
+function updateRoundPill(pid) {
+  const el = document.querySelector(`[data-rsc="${pid}"]`);
+  if (!el) return;
+  const rs = (draft.dutch[pid] || 0) - (draft.blitz[pid] || 0) * state.penalty;
+  el.textContent = `Round ${rs > 0 ? "+" : ""}${rs}`;
+  el.classList.toggle("neg", rs < 0);
+}
+function fieldInputs() { return [...document.querySelectorAll("#gameScreen input[data-pid]")]; }
+function focusField(i) {
+  const el = fieldInputs()[i];
+  if (el) { el.focus(); el.select(); }
+}
+function advanceFocus(fromEl) {
+  const inputs = fieldInputs();
+  const i = inputs.indexOf(fromEl);
+  const next = inputs[i + 1];
+  if (next) { next.focus(); next.select(); }
+  else { fromEl.blur(); const add = document.querySelector("#gameBar .btn.primary"); if (add) add.focus(); }
+}
+function splash(text) {
+  const d = document.createElement("div");
+  d.className = "roundSplash";
+  d.innerHTML = `<span>${esc(text)}</span>`;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1500);
+}
+$("#gameScreen").addEventListener("input", e => {
+  const el = e.target;
+  if (!el.matches("input[data-pid]")) return;
+  let v = el.value.replace(/\D/g, "");
+  const max = el.dataset.k === "dutch" ? 40 : 15;
+  if (v !== "" && +v > max) v = String(max);
+  if (el.value !== v) el.value = v;
+  draft[el.dataset.k][el.dataset.pid] = v === "" ? 0 : +v;
+  updateRoundPill(el.dataset.pid);
+});
+$("#gameScreen").addEventListener("keydown", e => {
+  if (e.target.matches("input[data-pid]") && e.key === "Enter") { e.preventDefault(); advanceFocus(e.target); }
+});
 $("#gameScreen").addEventListener("click", e => {
+  const nxt = e.target.closest("button[data-next]");
+  if (nxt) { focusField(((+nxt.dataset.next + 1) % state.players.length) * 2); return; }
   const btn = e.target.closest("button[data-act]");
   if (!btn) return;
   const pid = btn.dataset.pid, k = btn.dataset.k, act = btn.dataset.act;
@@ -394,6 +450,10 @@ function commitRound() {
   if (state.players.some(p => t[p.id] >= state.target)) state.status = "done";
   save();
   renderGame();
+  if (state.status === "active") {
+    splash(`Round ${state.rounds.length + 1}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 function undoRound() {
   state.rounds.pop();
