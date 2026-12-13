@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dutch Blitz Scorekeeper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f4ef;
+  --card: #ffffff;
+  --text: #221f1a;
+  --muted: #6f6a60;
+  --border: #e2ddd2;
+  --accent: #c8371e;
+  --accent-soft: #fbe9e5;
+  --accent-text: #ffffff;
+  --shadow: 0 1px 3px rgba(34, 31, 26, 0.08);
+  --stepper: #f3f0e9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #171512;
+    --card: #211f1b;
+    --text: #f0ede6;
+    --muted: #a29b8e;
+    --border: #383430;
+    --accent: #e8543a;
+    --accent-soft: #3a221d;
+    --accent-text: #ffffff;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --stepper: #2b2823;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171512;
+  --card: #211f1b;
+  --text: #f0ede6;
+  --muted: #a29b8e;
+  --border: #383430;
+  --accent: #e8543a;
+  --accent-soft: #3a221d;
+  --accent-text: #ffffff;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --stepper: #2b2823;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.shell { max-width: 480px; margin: 0 auto; padding: 0 14px 96px; }
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  padding: 12px 0 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand .roundTag { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.iconBtn {
+  background: var(--stepper); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  min-width: 44px; height: 44px; font-size: 18px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.iconBtn:active { transform: scale(0.95); }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: var(--shadow);
+  margin-top: 12px; padding: 12px 14px;
+}
+.rowTop { display: flex; align-items: center; gap: 10px; }
+.chip { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+.pname { font-weight: 600; font-size: 16px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.total { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.total.leader::after { content: " \1F451"; font-size: 18px; }
+.total.winning { color: var(--accent); }
+.rowCtl { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.stepper {
+  display: flex; align-items: center; gap: 0;
+  background: var(--stepper); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden;
+}
+.stepper .lbl {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  padding: 0 8px; text-transform: uppercase; letter-spacing: 0.03em;
+  min-width: 74px; text-align: center;
+}
+.stepper button {
+  width: 44px; height: 44px; border: none; background: transparent;
+  color: var(--text); font-size: 22px; font-weight: 700; cursor: pointer;
+}
+.stepper button:active { background: var(--accent-soft); color: var(--accent); }
+.stepper .val {
+  min-width: 34px; text-align: center; font-size: 18px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rsc { margin-left: auto; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rsc.neg { color: var(--accent); }
+.rsc.pos { color: #2e7d32; }
+:root[data-theme="dark"] .rsc.pos, :root:not([data-theme="light"]) .rsc.pos { color: #66bb6a; }
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: var(--card); border-top: 1px solid var(--border);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+}
+.barInner { max-width: 480px; margin: 0 auto; display: flex; gap: 8px; }
+.btn {
+  flex: 1; height: 52px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--stepper); color: var(--text);
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn.link { background: transparent; border: none; color: var(--muted); flex: 0 0 auto; padding: 0 8px; }
+.banner {
+  margin-top: 12px; padding: 18px 16px; text-align: center;
+  background: var(--accent-soft); border: 1px solid var(--accent);
+  border-radius: 14px;
+}
+.banner h2 { font-size: 24px; color: var(--accent); margin-bottom: 6px; }
+.banner .standings { color: var(--text); font-size: 14px; line-height: 1.7; }
+.setup h1 { text-align: center; font-size: 24px; margin: 26px 0 4px; }
+.setup .sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.field { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.field input[type="text"] {
+  flex: 1; height: 48px; font-size: 16px;
+  background: var(--stepper); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px; padding: 0 12px;
+}
+.field .num {
+  width: 92px; height: 48px; font-size: 16px; font-weight: 700;
+  background: var(--stepper); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px; padding: 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+label.setLbl { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 18px 0 2px; }
+.addPlayer {
+  width: 100%; height: 48px; margin-top: 10px;
+  border: 2px dashed var(--border); border-radius: 10px;
+  background: transparent; color: var(--muted);
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.removeBtn {
+  width: 48px; height: 48px; flex: none;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--stepper); color: var(--muted); font-size: 18px; cursor: pointer;
+}
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(0, 0, 0, 0.5);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--card); width: 100%; max-width: 480px;
+  border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  max-height: 85vh; overflow-y: auto;
+}
+.modal h3 { font-size: 18px; margin-bottom: 4px; }
+.modal .barInner { display: flex; gap: 8px; margin-top: 16px; }
+.histWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.hist th, table.hist td {
+  padding: 8px 10px; text-align: right; font-size: 14px;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+table.hist th:first-child, table.hist td:first-child {
+  position: sticky; left: 0; background: var(--card); text-align: left; font-weight: 600;
+}
+table.hist thead th { color: var(--muted); font-size: 12px; }
+table.hist td.tot { font-weight: 800; }
+table.hist td.cell { cursor: pointer; }
+table.hist td.cell:active { background: var(--accent-soft); }
+.histHint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.emptyHist { color: var(--muted); text-align: center; padding: 24px 0; font-size: 14px; }
+.hidden { display: none !important; }
+.editingNote {
+  margin-top: 12px; padding: 8px 12px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 13px; font-weight: 600; text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><span>⚡</span><span id="brandTitle">Dutch Blitz</span><span class="roundTag" id="roundTag"></span></div>
+    <div>
+      <button class="iconBtn themeBtn" onclick="cycleTheme()" title="Switch theme"></button>
+      <button class="iconBtn" id="menuBtn" onclick="openMenu()" title="Menu">⚙️</button>
+    </div>
+  </header>
+  <div id="setupScreen" class="setup"></div>
+  <div id="gameScreen"></div>
+</div>
+<div class="bar" id="gameBar"></div>
+<div class="overlay" id="menuOverlay">
+  <div class="modal" id="menuModal"></div>
+</div>
+<div class="overlay" id="histOverlay">
+  <div class="modal" id="histModal"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const LS_GAME = "dbs.game.v1";
+const LS_THEME = "dbs.theme.v1";
+const COLORS = ["#c8371e", "#1e5fbf", "#2e7d32", "#d9a514", "#7b3fa0", "#c2185b", "#00838f", "#5d4037"];
+const CYCLE = ["system", "light", "dark"];
+const ICONS = { system: "🌗", light: "☀️", dark: "🌙" };
+
+let state = load();
+let draft = { dutch: {}, blitz: {} };
+let editingIndex = null;
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_GAME));
+    if (s && Array.isArray(s.players) && s.players.length) return s;
+  } catch (e) {}
+  return { players: [], target: 75, penalty: 2, rounds: [], status: "setup" };
+}
+function save() { localStorage.setItem(LS_GAME, JSON.stringify(state)); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function roundScore(r, pid) { return (r.dutch[pid] || 0) - (r.blitz[pid] || 0) * state.penalty; }
+function totals() {
+  const t = {};
+  state.players.forEach(p => { t[p.id] = 0; });
+  state.rounds.forEach(r => state.players.forEach(p => { t[p.id] += roundScore(r, p.id); }));
+  return t;
+}
+function leaderIds(t) {
+  const max = Math.max(...state.players.map(p => t[p.id]));
+  return state.players.filter(p => t[p.id] === max && max > 0).map(p => p.id);
+}
+function theme() { return localStorage.getItem(LS_THEME) || "system"; }
+function applyTheme() {
+  const t = theme();
+  if (t === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll(".themeBtn").forEach(b => { b.textContent = ICONS[t]; b.title = "Theme: " + t; });
+}
+function cycleTheme() {
+  const next = CYCLE[(CYCLE.indexOf(theme()) + 1) % CYCLE.length];
+  localStorage.setItem(LS_THEME, next);
+  applyTheme();
+}
+
+function renderSetup(names, target, penalty) {
+  names = names || state.players.map(p => p.name);
+  target = target == null ? state.target : target;
+  penalty = penalty == null ? state.penalty : penalty;
+  $("#setupScreen").innerHTML = `
+    <h1>⚡ Dutch Blitz</h1>
+    <p class="sub">+1 per Dutch card &nbsp;·&nbsp; −${esc(penalty)} per Blitz card left &nbsp;·&nbsp; first to ${esc(target)}</p>
+    <div class="card">
+      <label class="setLbl">Players</label>
+      ${names.map((n, i) => `
+        <div class="field">
+          <span class="chip" style="background:${COLORS[i % COLORS.length]}"></span>
+          <input type="text" value="${esc(n)}" placeholder="Player ${i + 1}" data-setup-name="${i}">
+          ${names.length > 1 ? `<button class="removeBtn" onclick="removeSetupPlayer(${i})" aria-label="Remove player">✕</button>` : ""}
+        </div>`).join("")}
+      ${names.length < 8 ? `<button class="addPlayer" onclick="addSetupPlayer()">+ Add player</button>` : ""}
+      <label class="setLbl">Target score</label>
+      <div class="field"><input class="num" type="number" min="1" value="${esc(target)}" data-setup-target></div>
+      <label class="setLbl">Blitz penalty per card left</label>
+      <div class="field"><input class="num" type="number" min="0" value="${esc(penalty)}" data-setup-penalty></div>
+    </div>
+    <div class="bar"><div class="barInner">
+      <button class="btn primary" onclick="startGame()">Start Game</button>
+    </div></div>`;
+  $("#setupScreen").classList.remove("hidden");
+  $("#gameScreen").classList.add("hidden");
+  $("#gameBar").classList.add("hidden");
+  $("#menuBtn").classList.add("hidden");
+  $("#roundTag").textContent = "";
+}
+function readSetup() {
+  const names = [...document.querySelectorAll("[data-setup-name]")].map(i => i.value.trim());
+  const target = parseInt($("[data-setup-target]").value, 10);
+  const penalty = parseInt($("[data-setup-penalty]").value, 10);
+  return { names, target: target > 0 ? target : 75, penalty: penalty >= 0 ? penalty : 2 };
+}
+function addSetupPlayer() { const s = readSetup(); if (s.names.length < 8) renderSetup([...s.names, ""]); }
+function removeSetupPlayer(i) { const s = readSetup(); s.names.splice(i, 1); renderSetup(s.names, s.target, s.penalty); }
+function startGame() {
+  const s = readSetup();
+  const named = s.names.filter(n => n.length);
+  if (named.length < 2) { alert("Add at least 2 players."); return; }
+  state = {
+    players: s.names.filter(n => n.length).map((n, i) => ({ id: "p" + Date.now() + "_" + i, name: n, color: COLORS[i % COLORS.length] })),
+    target: s.target, penalty: s.penalty, rounds: [], status: "active"
+  };
+  draft = { dutch: {}, blitz: {} };
+  editingIndex = null;
+  save();
+  renderGame();
+}
+function renderGame() {
+  $("#setupScreen").classList.add("hidden");
+  $("#gameScreen").classList.remove("hidden");
+  $("#gameBar").classList.remove("hidden");
+  $("#menuBtn").classList.remove("hidden");
+  $("#roundTag").textContent = editingIndex != null
+    ? "Editing R" + (editingIndex + 1)
+    : (state.rounds.length ? "Round " + (state.rounds.length + 1) : "Round 1");
+  const t = totals();
+  const leaders = leaderIds(t);
+  const done = state.status === "done";
+  $("#brandTitle").textContent = done ? "Game Over" : "Dutch Blitz";
+
+  let html = "";
+  if (editingIndex != null) html += `<div class="editingNote">Editing Round ${editingIndex + 1} — tap Save when done</div>`;
+  html += state.players.map(p => {
+    const d = draft.dutch[p.id] || 0;
+    const b = draft.blitz[p.id] || 0;
+    const rs = d - b * state.penalty;
+    const total = t[p.id];
+    const cls = ["total", leaders.includes(p.id) && !done ? "leader" : "", done && leaders.includes(p.id) ? "winning" : ""].join(" ");
+    return `<div class="card">
+      <div class="rowTop">
+        <span class="chip" style="background:${p.color}"></span>
+        <span class="pname">${esc(p.name)}</span>
+        <span class="${cls}">${total}</span>
+      </div>
+      <div class="rowCtl">
+        <div class="stepper">
+          <span class="lbl">Dutch +1</span>
+          <button data-act="dec" data-pid="${p.id}" data-k="dutch" aria-label="Fewer Dutch cards">−</button>
+          <span class="val">${d}</span>
+          <button data-act="inc" data-pid="${p.id}" data-k="dutch" aria-label="More Dutch cards">+</button>
+        </div>
+        <div class="stepper">
+          <span class="lbl">Blitz −${state.penalty}</span>
+          <button data-act="dec" data-pid="${p.id}" data-k="blitz" aria-label="Fewer Blitz cards left">−</button>
+          <span class="val">${b}</span>
+          <button data-act="inc" data-pid="${p.id}" data-k="blitz" aria-label="More Blitz cards left">+</button>
+        </div>
+        <span class="rsc ${rs < 0 ? "neg" : rs > 0 ? "pos" : ""}">= ${rs > 0 ? "+" : ""}${rs}</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  if (done) {
+    const max = Math.max(...state.players.map(p => t[p.id]));
+    const winners = state.players.filter(p => t[p.id] === max);
+    const standings = [...state.players].sort((a, b) => t[b.id] - t[a.id]);
+    html += `<div class="banner">
+      <h2>🏆 ${esc(winners.map(w => w.name).join(" & "))} win!</h2>
+      <div class="standings">${standings.map((p, i) => `${i + 1}. ${esc(p.name)} — ${t[p.id]}`).join("<br>")}</div>
+    </div>`;
+  }
+
+  $("#gameScreen").innerHTML = html;
+
+  const bar = $("#gameBar");
+  bar.innerHTML = `<div class="barInner">
+    ${editingIndex != null
+      ? `<button class="btn primary" onclick="saveEdit()">Save Round</button>
+         <button class="btn" onclick="cancelEdit()">Cancel</button>`
+      : done
+        ? `<button class="btn primary" onclick="rematch()">Rematch</button>
+           <button class="btn" onclick="newGame()">New Game</button>`
+        : `<button class="btn primary" onclick="commitRound()">Add Round ✔</button>
+           <button class="btn" onclick="undoRound()" ${state.rounds.length ? "" : "disabled"}>↩ Undo</button>
+           <button class="btn link" onclick="openHistory()">📋 History</button>`}
+  </div>`;
+}
+$("#gameScreen").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const pid = btn.dataset.pid, k = btn.dataset.k, act = btn.dataset.act;
+  const maxDutch = 40, maxBlitz = 15;
+  let v = draft[k][pid] || 0;
+  v = act === "inc" ? Math.min(v + 1, k === "dutch" ? maxDutch : maxBlitz) : Math.max(v - 1, 0);
+  draft[k][pid] = v;
+  renderGame();
+});
+function commitRound() {
+  state.rounds.push({ dutch: { ...draft.dutch }, blitz: { ...draft.blitz } });
+  draft = { dutch: {}, blitz: {} };
+  const t = totals();
+  if (state.players.some(p => t[p.id] >= state.target)) state.status = "done";
+  save();
+  renderGame();
+}
+function undoRound() {
+  state.rounds.pop();
+  const t = totals();
+  if (!state.players.some(p => t[p.id] >= state.target)) state.status = "active";
+  save();
+  renderGame();
+}
+function editRound(i) {
+  const r = state.rounds[i];
+  editingIndex = i;
+  draft = { dutch: { ...r.dutch }, blitz: { ...r.blitz } };
+  closeHistory();
+  renderGame();
+}
+function saveEdit() {
+  state.rounds[editingIndex] = { dutch: { ...draft.dutch }, blitz: { ...draft.blitz } };
+  const t = totals();
+  state.status = state.players.some(p => t[p.id] >= state.target) ? "done" : "active";
+  editingIndex = null;
+  draft = { dutch: {}, blitz: {} };
+  save();
+  renderGame();
+}
+function cancelEdit() { editingIndex = null; draft = { dutch: {}, blitz: {} }; renderGame(); }
+function rematch() {
+  state.rounds = [];
+  state.status = "active";
+  editingIndex = null;
+  draft = { dutch: {}, blitz: {} };
+  save();
+  renderGame();
+}
+function newGame() {
+  state.status = "setup";
+  save();
+  renderSetup(state.players.map(p => p.name), state.target, state.penalty);
+}
+function openHistory() {
+  const t = totals();
+  let body;
+  if (!state.rounds.length) {
+    body = `<div class="emptyHist">No rounds scored yet.<br>Play a round, then tap Add Round.</div>`;
+  } else {
+    body = `<div class="histWrap"><table class="hist">
+      <thead><tr><th>Player</th>${state.rounds.map((_, i) => `<th>R${i + 1}</th>`).join("")}<th>Σ</th></tr></thead>
+      <tbody>${state.players.map(p => `<tr>
+        <td><span class="chip" style="display:inline-block;vertical-align:-2px;margin-right:6px;background:${p.color}"></span>${esc(p.name)}</td>
+        ${state.rounds.map((r, i) => {
+          const v = roundScore(r, p.id);
+          return `<td class="cell" onclick="editRound(${i})">${v}</td>`;
+        }).join("")}
+        <td class="tot">${t[p.id]}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+    <p class="histHint">Tap any round score to edit it — totals recalculate.</p>`;
+  }
+  $("#histModal").innerHTML = `<h3>Score History</h3>${body}
+    <div class="barInner"><button class="btn" onclick="closeHistory()">Close</button></div>`;
+  $("#histOverlay").classList.add("open");
+}
+function closeHistory() { $("#histOverlay").classList.remove("open"); }
+function openMenu() {
+  $("#menuModal").innerHTML = `
+    <h3>Game Settings</h3>
+    <label class="setLbl">Players</label>
+    ${state.players.map(p => `
+      <div class="field">
+        <span class="chip" style="background:${p.color}"></span>
+        <input type="text" value="${esc(p.name)}" data-menu-name="${p.id}">
+      </div>`).join("")}
+    <label class="setLbl">Target score</label>
+    <div class="field"><input class="num" type="number" min="1" value="${state.target}" data-menu-target></div>
+    <label class="setLbl">Blitz penalty per card left</label>
+    <div class="field"><input class="num" type="number" min="0" value="${state.penalty}" data-menu-penalty></div>
+    <div class="barInner">
+      <button class="btn primary" onclick="saveMenu()">Save</button>
+      <button class="btn" onclick="closeMenu()">Cancel</button>
+    </div>
+    <div class="barInner"><button class="btn link" onclick="if(confirm('Abandon this game and start over?')){closeMenu();newGame();}">Start over…</button></div>`;
+  $("#menuOverlay").classList.add("open");
+}
+function saveMenu() {
+  document.querySelectorAll("[data-menu-name]").forEach(inp => {
+    const p = state.players.find(x => x.id === inp.dataset.menuName);
+    if (p && inp.value.trim()) p.name = inp.value.trim();
+  });
+  const target = parseInt($("[data-menu-target]").value, 10);
+  const penalty = parseInt($("[data-menu-penalty]").value, 10);
+  if (target > 0) state.target = target;
+  if (penalty >= 0) state.penalty = penalty;
+  const t = totals();
+  state.status = state.players.some(p => t[p.id] >= state.target) ? "done" : "active";
+  save();
+  closeMenu();
+  renderGame();
+}
+function closeMenu() { $("#menuOverlay").classList.remove("open"); }
+[ $("#menuOverlay"), $("#histOverlay") ].forEach(o => o.addEventListener("click", e => { if (e.target === o) o.classList.remove("open"); }));
+
+applyTheme();
+if (state.status === "setup") renderSetup();
+else renderGame();
+</script>
+</body>
+</html>
