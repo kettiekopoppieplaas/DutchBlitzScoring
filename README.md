@@ -14,13 +14,15 @@ Rounds continue until a player reaches **75 points** (configurable); highest tot
 ## Features
 
 - Custom player names (2–8 players), color chips matching the four deck symbols
-- Tap steppers or type scores directly (numeric keypad opens on mobile); `Next ▸` or Enter jumps to the next score field
+- Tap steppers or type scores directly (numeric keypad opens on mobile; tapping a value selects it so typing overwrites); `Next ▸` or Enter jumps to the next score field
+- Sensible starting values each round: Dutch 10, Blitz 5 — adjust from there
 - Explicit **Total** (cumulative) per player, live **Round** score next to each name
 - Prominent round indicator at the top center with an animated transition when a new round starts
 - Live round-score preview (`14 − 6 = +8`) before committing a round
 - Running totals, current-leader crown, automatic win detection at the target score
 - Undo last round; full score history with tap-to-edit any past round
-- Rematch with the same players, or start a new game
+- Rematch with the same players, or start a new game; "End Game" in settings closes a game early and records it
+- Past Games log: finished games listed by date with final standings (History → Past Games)
 - Light / Dark / System theme switcher (🌗 → ☀️ → 🌙)
 - Everything autosaves to `localStorage` — survives refreshes and works offline
 

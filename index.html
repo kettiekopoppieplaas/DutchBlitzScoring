@@ -195,6 +195,13 @@ table.hist td.cell { cursor: pointer; }
 table.hist td.cell:active { background: var(--accent-soft); }
 .histHint { font-size: 12px; color: var(--muted); margin-top: 8px; }
 .emptyHist { color: var(--muted); text-align: center; padding: 24px 0; font-size: 14px; }
+.tabs { display: flex; gap: 6px; margin: 10px 0 4px; }
+.tab { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--stepper); color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
+.tab.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.logItem { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.logDate { font-size: 12px; color: var(--muted); font-weight: 600; }
+.logLine { font-size: 14px; margin-top: 4px; line-height: 1.6; }
+.logWin { color: var(--accent); font-weight: 700; }
 .hidden { display: none !important; }
 .editingNote {
   margin-top: 12px; padding: 8px 12px; border-radius: 10px;
@@ -210,6 +217,7 @@ table.hist td.cell:active { background: var(--accent-soft); }
     <div class="roundCenter" id="roundCenter"></div>
     <div>
       <button class="iconBtn themeBtn" onclick="cycleTheme()" title="Switch theme"></button>
+      <button class="iconBtn" id="histBtn" onclick="openHistory()" title="Score history">📋</button>
       <button class="iconBtn" id="menuBtn" onclick="openMenu()" title="Menu">⚙️</button>
     </div>
   </header>
@@ -227,6 +235,9 @@ table.hist td.cell:active { background: var(--accent-soft); }
 const $ = s => document.querySelector(s);
 const LS_GAME = "dbs.game.v1";
 const LS_THEME = "dbs.theme.v1";
+const LS_LOG = "dbs.log.v1";
+const DUTCH_DEFAULT = 10;
+const BLITZ_DEFAULT = 5;
 const COLORS = ["#c8371e", "#1e5fbf", "#2e7d32", "#d9a514", "#7b3fa0", "#c2185b", "#00838f", "#5d4037"];
 const CYCLE = ["system", "light", "dark"];
 const ICONS = { system: "🌗", light: "☀️", dark: "🌙" };
@@ -234,6 +245,7 @@ const ICONS = { system: "🌗", light: "☀️", dark: "🌙" };
 let state = load();
 let draft = { dutch: {}, blitz: {} };
 let editingIndex = null;
+if (state.status === "active") draft = freshDraft();
 
 function load() {
   try {
@@ -243,6 +255,22 @@ function load() {
   return { players: [], target: 75, penalty: 2, rounds: [], status: "setup" };
 }
 function save() { localStorage.setItem(LS_GAME, JSON.stringify(state)); }
+function freshDraft() {
+  const d = { dutch: {}, blitz: {} };
+  state.players.forEach(p => { d.dutch[p.id] = DUTCH_DEFAULT; d.blitz[p.id] = BLITZ_DEFAULT; });
+  return d;
+}
+function archiveGame() {
+  if (state.logged) return;
+  const t = totals();
+  const standings = state.players.map(p => ({ name: p.name, color: p.color, total: t[p.id] })).sort((a, b) => b.total - a.total);
+  let log = [];
+  try { log = JSON.parse(localStorage.getItem(LS_LOG)) || []; } catch (e) {}
+  log.unshift({ date: new Date().toISOString(), rounds: state.rounds.length, target: state.target, penalty: state.penalty, standings });
+  localStorage.setItem(LS_LOG, JSON.stringify(log.slice(0, 50)));
+  state.logged = true;
+  save();
+}
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function roundScore(r, pid) { return (r.dutch[pid] || 0) - (r.blitz[pid] || 0) * state.penalty; }
 function totals() {
@@ -296,6 +324,7 @@ function renderSetup(names, target, penalty) {
   $("#gameScreen").classList.add("hidden");
   $("#gameBar").classList.add("hidden");
   $("#menuBtn").classList.add("hidden");
+  $("#histBtn").classList.add("hidden");
   $("#roundCenter").innerHTML = "";
 }
 function readSetup() {
@@ -314,7 +343,7 @@ function startGame() {
     players: s.names.filter(n => n.length).map((n, i) => ({ id: "p" + Date.now() + "_" + i, name: n, color: COLORS[i % COLORS.length] })),
     target: s.target, penalty: s.penalty, rounds: [], status: "active"
   };
-  draft = { dutch: {}, blitz: {} };
+  draft = freshDraft();
   editingIndex = null;
   save();
   renderGame();
@@ -324,6 +353,7 @@ function renderGame() {
   $("#gameScreen").classList.remove("hidden");
   $("#gameBar").classList.remove("hidden");
   $("#menuBtn").classList.remove("hidden");
+  $("#histBtn").classList.remove("hidden");
   const rc = $("#roundCenter");
   rc.classList.toggle("editing", editingIndex != null);
   rc.innerHTML = editingIndex != null
@@ -388,8 +418,7 @@ function renderGame() {
         ? `<button class="btn primary" onclick="rematch()">Rematch</button>
            <button class="btn" onclick="newGame()">New Game</button>`
         : `<button class="btn primary" onclick="commitRound()">Add Round ✔</button>
-           <button class="btn" onclick="undoRound()" ${state.rounds.length ? "" : "disabled"}>↩ Undo</button>
-           <button class="btn link" onclick="openHistory()">📋 History</button>`}
+           <button class="btn" onclick="undoRound()" ${state.rounds.length ? "" : "disabled"}>↩ Undo</button>`}
   </div>`;
 }
 function updateRoundPill(pid) {
@@ -431,6 +460,12 @@ $("#gameScreen").addEventListener("input", e => {
 $("#gameScreen").addEventListener("keydown", e => {
   if (e.target.matches("input[data-pid]") && e.key === "Enter") { e.preventDefault(); advanceFocus(e.target); }
 });
+$("#gameScreen").addEventListener("focusin", e => {
+  if (e.target.matches("input[data-pid]")) e.target.select();
+});
+$("#gameScreen").addEventListener("click", e => {
+  if (e.target.matches("input[data-pid]") && document.activeElement === e.target) e.target.select();
+});
 $("#gameScreen").addEventListener("click", e => {
   const nxt = e.target.closest("button[data-next]");
   if (nxt) { focusField(((+nxt.dataset.next + 1) % state.players.length) * 2); return; }
@@ -445,9 +480,9 @@ $("#gameScreen").addEventListener("click", e => {
 });
 function commitRound() {
   state.rounds.push({ dutch: { ...draft.dutch }, blitz: { ...draft.blitz } });
-  draft = { dutch: {}, blitz: {} };
+  draft = freshDraft();
   const t = totals();
-  if (state.players.some(p => t[p.id] >= state.target)) state.status = "done";
+  if (state.players.some(p => t[p.id] >= state.target)) { state.status = "done"; archiveGame(); }
   save();
   renderGame();
   if (state.status === "active") {
@@ -458,7 +493,17 @@ function commitRound() {
 function undoRound() {
   state.rounds.pop();
   const t = totals();
-  if (!state.players.some(p => t[p.id] >= state.target)) state.status = "active";
+  if (!state.players.some(p => t[p.id] >= state.target)) {
+    state.status = "active";
+    if (state.logged) {
+      let log = [];
+      try { log = JSON.parse(localStorage.getItem(LS_LOG)) || []; } catch (e) {}
+      log.shift();
+      localStorage.setItem(LS_LOG, JSON.stringify(log));
+      state.logged = false;
+    }
+  }
+  draft = freshDraft();
   save();
   renderGame();
 }
@@ -474,16 +519,17 @@ function saveEdit() {
   const t = totals();
   state.status = state.players.some(p => t[p.id] >= state.target) ? "done" : "active";
   editingIndex = null;
-  draft = { dutch: {}, blitz: {} };
+  draft = freshDraft();
   save();
   renderGame();
 }
-function cancelEdit() { editingIndex = null; draft = { dutch: {}, blitz: {} }; renderGame(); }
+function cancelEdit() { editingIndex = null; draft = freshDraft(); renderGame(); }
 function rematch() {
   state.rounds = [];
   state.status = "active";
+  state.logged = false;
   editingIndex = null;
-  draft = { dutch: {}, blitz: {} };
+  draft = freshDraft();
   save();
   renderGame();
 }
@@ -492,10 +538,19 @@ function newGame() {
   save();
   renderSetup(state.players.map(p => p.name), state.target, state.penalty);
 }
-function openHistory() {
+function openHistory(tab) {
+  tab = tab || "rounds";
   const t = totals();
   let body;
-  if (!state.rounds.length) {
+  if (tab === "log") {
+    let log = [];
+    try { log = JSON.parse(localStorage.getItem(LS_LOG)) || []; } catch (e) {}
+    body = log.length ? log.map(g => `
+      <div class="logItem">
+        <div class="logDate">${new Date(g.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })} · ${g.rounds} round${g.rounds === 1 ? "" : "s"} · to ${g.target}</div>
+        <div class="logLine">${g.standings.map((s, i) => `<span class="${i === 0 ? "logWin" : ""}">${i === 0 ? "🏆 " : ""}${esc(s.name)} ${s.total}</span>`).join(" · ")}</div>
+      </div>`).join("") : `<div class="emptyHist">No finished games yet.<br>Finish a game (or use End Game in settings) and it will show up here.</div>`;
+  } else if (!state.rounds.length) {
     body = `<div class="emptyHist">No rounds scored yet.<br>Play a round, then tap Add Round.</div>`;
   } else {
     body = `<div class="histWrap"><table class="hist">
@@ -511,7 +566,11 @@ function openHistory() {
     </table></div>
     <p class="histHint">Tap any round score to edit it — totals recalculate.</p>`;
   }
-  $("#histModal").innerHTML = `<h3>Score History</h3>${body}
+  $("#histModal").innerHTML = `<h3>History</h3>
+    <div class="tabs">
+      <button class="tab ${tab === "rounds" ? "on" : ""}" onclick="openHistory('rounds')">This Game</button>
+      <button class="tab ${tab === "log" ? "on" : ""}" onclick="openHistory('log')">Past Games</button>
+    </div>${body}
     <div class="barInner"><button class="btn" onclick="closeHistory()">Close</button></div>`;
   $("#histOverlay").classList.add("open");
 }
@@ -533,7 +592,10 @@ function openMenu() {
       <button class="btn primary" onclick="saveMenu()">Save</button>
       <button class="btn" onclick="closeMenu()">Cancel</button>
     </div>
-    <div class="barInner"><button class="btn link" onclick="if(confirm('Abandon this game and start over?')){closeMenu();newGame();}">Start over…</button></div>`;
+    <div class="barInner">
+      <button class="btn" onclick="endGame()">End Game</button>
+      <button class="btn" onclick="if(confirm('Abandon this game and start over?')){closeMenu();newGame();}">Start Over</button>
+    </div>`;
   $("#menuOverlay").classList.add("open");
 }
 function saveMenu() {
@@ -547,6 +609,14 @@ function saveMenu() {
   if (penalty >= 0) state.penalty = penalty;
   const t = totals();
   state.status = state.players.some(p => t[p.id] >= state.target) ? "done" : "active";
+  save();
+  closeMenu();
+  renderGame();
+}
+function endGame() {
+  if (!confirm("End the game now and record the result?")) return;
+  archiveGame();
+  state.status = "done";
   save();
   closeMenu();
   renderGame();
